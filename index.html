@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masonry Dam – NDT 3D Presentation</title>
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101d2a;
+        }
+
+        #heading {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            z-index: 10;
+            color: #fff;
+            background: #142b40dd;
+            padding: 12px 18px;
+            border-radius: 8px;
+            border-left: 5px solid #ff7a1a;
+        }
+
+        #heading .hint {
+            font-size: 12px;
+            color: #b8d1dd;
+            margin-top: 3px;
+        }
+
+        /* ---------- Right-hand info panel ---------- */
+        #info {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            z-index: 10;
+            width: 340px;
+            max-height: calc(100vh - 140px);
+            overflow: auto;
+            padding: 16px 18px;
+            color: #fff;
+            background: #10263aee;
+            border-radius: 10px;
+            line-height: 1.5;
+            border-top: 4px solid #ff7a1a;
+        }
+
+        #info.wide {
+            width: 440px;
+        }
+
+        #tag {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            color: #ff9d4d;
+            font-weight: bold;
+        }
+
+        #title {
+            color: #75d4ed;
+            margin: 4px 0 10px 0;
+            font-size: 21px;
+        }
+
+        #body ul {
+            padding-left: 18px;
+            margin: 0;
+        }
+
+        #body li {
+            margin-bottom: 6px;
+        }
+
+        .fade {
+            animation: fade .6s ease;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        /* ---------- Test location card (left) ---------- */
+        #loc {
+            position: absolute;
+            left: 20px;
+            top: 95px;
+            z-index: 10;
+            width: 250px;
+            display: none;
+            max-height: calc(100vh - 200px);
+            overflow: auto;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 12px;
+            background: #10263aee;
+            border-radius: 10px;
+            border-top: 4px solid #ffb020;
+            line-height: 1.4;
+        }
+
+        #loc .cap {
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #ffb020;
+            font-weight: bold;
+            margin: 8px 0 3px;
+        }
+
+        #loc svg {
+            display: block;
+            border-radius: 4px;
+        }
+
+        #locName {
+            font-weight: bold;
+            color: #ffd23f;
+            font-size: 14px;
+        }
+
+        #locPart {
+            color: #cfe8f3;
+        }
+
+        /* ---------- Method vs issue table ---------- */
+        table.mx {
+            border-collapse: collapse;
+            font-size: 12px;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        table.mx th,
+        table.mx td {
+            border: 1px solid #3b5c75;
+            padding: 4px 5px;
+            text-align: center;
+        }
+
+        table.mx th {
+            background: #17405c;
+        }
+
+        table.mx td:first-child {
+            text-align: left;
+        }
+
+        table.mx th.v {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            height: 70px;
+        }
+
+        table.mx .ms {
+            background: #7a4a24;
+        }
+
+        table.mx td.ms {
+            background: #4d3320;
+            color: #ffb870;
+        }
+
+        /* ---------- Bottom controls ---------- */
+        #controls {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 20px;
+            z-index: 10;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: #10263acc;
+            padding: 8px 12px;
+            border-radius: 30px;
+        }
+
+        button {
+            background: #176b87;
+            color: #fff;
+            border: 1px solid #65b9d0;
+            padding: 9px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #2398b5;
+        }
+
+        #counter {
+            color: #cfe8f3;
+            font-size: 13px;
+            min-width: 56px;
+            text-align: center;
+        }
+
+        #dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #476a80;
+            cursor: pointer;
+        }
+
+        .dot.on {
+            background: #ff7a1a;
+            transform: scale(1.35);
+        }
+
+        #toast {
+            position: absolute;
+            left: 20px;
+            bottom: 90px;
+            z-index: 20;
+            background: #000c;
+            color: #9cff9c;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            display: none;
+            max-width: 70vw;
+        }
+
+        @media (max-width: 800px) {
+
+            #info,
+            #info.wide {
+                width: auto;
+                left: 15px;
+                right: 15px;
+                top: auto;
+                bottom: 80px;
+                max-height: 35vh;
+            }
+
+            #heading {
+                display: none;
+            }
+
+            #loc {
+                display: none !important;
+            }
+
+            .dot {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="heading">
+        <strong id="hTitle"></strong>
+        <div class="hint" id="hSub"></div>
+    </div>
+
+    <div id="loc">
+        <div class="cap" style="margin-top:0">TEST LOCATION</div>
+        <div id="locName"></div>
+        <div id="locPart"></div>
+        <div class="cap">PLAN (VIEW FROM ABOVE)</div>
+        <div id="locPlan"></div>
+        <div class="cap">SECTION (SIDE VIEW)</div>
+        <div id="locSec"></div>
+    </div>
+
+    <div id="info">
+        <div id="tag"></div>
+        <h2 id="title"></h2>
+        <div id="body"></div>
+    </div>
+
+    <div id="controls">
+        <button id="prev">◀</button>
+        <span id="counter"></span>
+        <button id="next">▶</button>
+        <div id="dots"></div>
+        <button id="autoBtn">▶ Auto</button>
+        <button id="resetBtn" title="Reset to this slide's camera angle">⟲ View</button>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- ======================= 3D WORLD ======================= -->
+    <a-scene background="color: #bcd9ea" fog="type: linear; color: #bcd9ea; near: 70; far: 170"
+        renderer="antialias: true" vr-mode-ui="enabled: false" loading-screen="enabled: false">
+
+        <a-light type="ambient" color="#ffffff" intensity="0.75"></a-light>
+        <a-light type="directional" position="-10 22 14" intensity="1.2"></a-light>
+
+        <!-- Ground -->
+        <a-plane rotation="-90 0 0" position="0 -0.01 0" width="160" height="160" color="#7d8a5a"></a-plane>
+
+        <!-- Reservoir (upstream) – always visible -->
+        <a-box position="-13.75 3.5 0" width="24.5" height="7" depth="24"
+            material="color:#2a8fc7; opacity:0.7; transparent:true; depthWrite:false"></a-box>
+
+        <!-- Downstream river – always visible -->
+        <a-box position="22 0.1 0" width="36" height="0.2" depth="8"
+            material="color:#2a8fc7; opacity:0.85; transparent:true; depthWrite:false"></a-box>
+
+        <!-- MASONRY DAM (geometry is built in the script below) -->
+        <a-entity id="dam"></a-entity>
+        <!-- Crest slab -->
+        <a-box position="0 8.1 0" width="2.1" height="0.2" depth="24.1" color="#6b4a2b"></a-box>
+
+        <!-- Floating result panel (image changes per slide) -->
+        <a-plane id="panel" visible="false" width="18" height="6" position="2 13 0" rotation="0 90 0"></a-plane>
+
+        <!-- Camera rig: the script flies this around -->
+        <a-entity id="rig" position="26 12 30">
+            <a-entity id="cam" camera="fov: 70" look-controls position="0 0 0"></a-entity>
+        </a-entity>
+    </a-scene>
+
+
+    <script>
+        const THREE = AFRAME.THREE;
+        const $ = id => document.getElementById(id);
+        const scene = document.querySelector('a-scene');
+
+        /* ========================================================================
+           ★★★  EDIT HERE  ★★★
+           1. Presentation title (top-left box)
+           2. The SLIDES list – text, camera positions, which 3D items are shown
+           ======================================================================== */
+        const PRESENTATION_TITLE = 'MASONRY DAM INVESTIGATIONS';
+        const PRESENTATION_SUBTITLE = 'Interactive 3D presentation · Non-Destructive Testing (NDT)';
+
+        /*  Each slide:
+              tag      small orange label
+              title    heading
+              bullets  list of text lines (HTML such as <b>bold</b> is allowed)
+              table    true = show the method-vs-issue table
+              cam      { pos:[x,y,z], look:[x,y,z] }  camera position and the point it looks at
+              overlays which 3D items to show: 'ert','leak','cavity','sp','gpr','tomo','refr','remi'
+              xray     true = make the dam see-through so hidden items show
+              panel    floating result image: key = 'ert','ert2','sp','gpr','tomo','refr','remi'
+              site     TEST LOCATION on the dam (orange zone + location card):
+                         name = short title,  part = which part of the dam,
+                         box  = [x-min, x-max, y-min, y-max, z-min, z-max]
+                         (x: upstream→downstream, y: height (dam is 8 high), z: along the dam −12…+12)
+        */
+        const SLIDES = [
+            {
+                tag: 'WELCOME', title: 'Dam Investigations using Non-Destructive Testing',
+                bullets: ['Presenter: <b>[Your Name]</b>', 'Organisation: <b>[Your Organisation]</b>', 'Date: <b>[DD Month YYYY]</b>'],
+                cam: { pos: [26, 12, 30], look: [0, 3, 0] }
+            },
+
+            {
+                tag: 'PREAMBLE', title: 'Preamble – Background',
+                bullets: ['[Type preamble point 1 here]', '[Preamble point 2 – e.g. age and type of the dam]', '[Preamble point 3 – e.g. why an investigation is needed]'],
+                cam: { pos: [-18, 10, 22], look: [-2, 4, 0] }
+            },
+
+            {
+                tag: 'PREAMBLE', title: 'Preamble – Scope & Objectives',
+                bullets: ['[Objective 1]', '[Objective 2]', '[Objective 3]'],
+                cam: { pos: [16, 5, 10], look: [1, 4, 0] }
+            },
+
+            {
+                tag: 'OVERVIEW', title: 'Which method for which problem?', table: true,
+                bullets: ['Highlighted columns = <b>masonry dams</b>'],
+                cam: { pos: [8, 12, 30], look: [0, 5, 0] }
+            },
+
+            {
+                tag: 'SECTION', title: 'Dam Investigations',
+                bullets: ['Electrical resistivity imaging', 'Streaming (self) potential', 'Ground-penetrating radar', 'Seismic tomography', 'Seismic refraction', 'ReMi – refraction microtremor'],
+                cam: { pos: [14, 9, -18], look: [1, 4, 0] }
+            },
+
+            {
+                tag: 'METHOD 1 · ERT', title: 'Electrical Resistivity Imaging',
+                bullets: ['Vertical sections of electrical properties', 'Maps saturated zones', 'Locates the water table', 'Traces leak paths', 'Electrodes laid in a line along the crest'],
+                cam: { pos: [20, 10, 12], look: [1, 9, 0] },
+                overlays: ['ert', 'leak'], xray: true, panel: { key: 'ert' },
+                site: { name: 'Crest line (full length)', part: 'Dam body beneath the crest, along the dam axis', box: [-1, 1, 2, 8.6, -10, 10] }
+            },
+
+            {
+                tag: 'METHOD 1 · ERT', title: 'ERT – Dam Axis & Cavity Detection',
+                bullets: ['Low resistivity (blue) = wet / leaking zones', 'Very high resistivity pockets can indicate voids or cavities', 'Best interpreted together with other methods'],
+                cam: { pos: [18, 9, -14], look: [1, 8, 0] },
+                overlays: ['ert', 'leak', 'cavity'], xray: true, panel: { key: 'ert2' },
+                site: { name: 'Anomaly at mid-height', part: 'Zone beneath the crest near chainage 15 m – possible void', box: [-0.4, 1.4, 3.5, 5.7, 2.5, 4.5] }
+            },
+
+            {
+                tag: 'METHOD 2 · SP', title: 'Streaming Potential',
+                bullets: ['Electrical potential generated by flowing water (natural potential)', 'Determines flow paths', 'Qualitative results', 'Interpreted with other methods', 'Anomalies SP-1, SP-2, SP-3 = possible seepage zones'],
+                cam: { pos: [18, 7, 14], look: [3, 6, 0] },
+                overlays: ['sp'], xray: true, panel: { key: 'sp' },
+                site: { name: 'Downstream toe & lower face', part: 'Probe line along the toe; seepage exit zone', box: [3, 6, 0, 3, -10.5, 10.5] }
+            },
+
+            {
+                tag: 'METHOD 3 · GPR', title: 'Ground Penetrating Radar',
+                bullets: ['Radar cart towed along the crest', 'Detects voids, cavities and layer interfaces', 'Highly reflective material = amplitude anomaly', 'Good for cracks and degradation'],
+                cam: { pos: [14, 12, 12], look: [0, 6, 0] },
+                overlays: ['gpr', 'cavity'], xray: true, panel: { key: 'gpr' },
+                site: { name: 'Crest – GPR profile', part: 'Upper dam body beneath the crest (cart travels along the axis)', box: [-1.5, 1.5, 3.8, 8.6, -9.5, 9.5] }
+            },
+
+            {
+                tag: 'METHOD 4 · SEISMIC TOMOGRAPHY', title: 'Seismic Tomography',
+                bullets: ['Acoustic wave travel times between sources and receivers', 'Properties computed for every cell', 'Colour tomogram of the dam body', 'Reveals weathered concrete and fracture zones', 'Highly detailed information'],
+                cam: { pos: [6, 10, 24], look: [1, 7, 0] },
+                overlays: ['tomo'], xray: true, panel: { key: 'tomo', pos: [1, 13.8, 0], rotY: 0 },
+                site: { name: 'Mid-length cross-section', part: 'Borehole receivers to downstream-face sources, chainage 12 m', box: [-0.6, 4.9, 0.6, 8, -1, 1] }
+            },
+
+            {
+                tag: 'METHOD 5 · SEISMIC REFRACTION', title: 'Seismic Refraction',
+                bullets: ['Hammer / source at one end, geophones along the crest', 'P-wave velocity model of the dam body (strength)', 'Shows the saturated zone and phreatic surface', 'Useful for water leaks and strength in masonry dams'],
+                cam: { pos: [18, 12, -16], look: [0, 7, 0] },
+                overlays: ['refr'], xray: true, panel: { key: 'refr' },
+                site: { name: 'Crest – refraction line', part: 'Geophones along the crest, shot point at one end', box: [-1, 1.5, 2, 8.6, -11, 11] }
+            },
+
+            {
+                tag: 'METHOD 6 · ReMi', title: 'Refraction Microtremor (ReMi)',
+                bullets: ['Uses ambient seismic noise – no active source', 'Shear-wave dispersion curve is picked and modelled', 'Gives shear-wave velocity (Vs) profile – shear strength', 'Useful for degradation and strength'],
+                cam: { pos: [26, 9, 16], look: [8, 3, 0] },
+                overlays: ['remi'], panel: { key: 'remi' },
+                site: { name: 'Downstream ground array', part: 'Ambient-noise array on the ground beyond the dam toe', box: [9, 11, 0, 0.8, -11, 11] }
+            },
+
+            {
+                tag: 'SYNTHESIS', title: 'Data Integration',
+                bullets: ['Resistivity image → depth &amp; saturation', 'SP → flow', 'Georadar → voids / cavities / interfaces', 'Seismic refraction → P-wave velocity (strength)', 'ReMi → S-wave velocity (shear strength)', 'Tomography → material properties'],
+                cam: { pos: [28, 17, 24], look: [0, 5, 0] },
+                overlays: ['ert', 'leak', 'cavity', 'sp', 'gpr', 'tomo', 'refr'], xray: true,
+                site: { name: 'Whole dam – all methods', part: 'Crest, dam body and toe combined', box: [-2, 5, 0, 8.6, -12, 12] }
+            },
+
+            {
+                tag: 'CONCLUSIONS', title: 'Conclusions',
+                bullets: ['Geophysics gives a <b>quick, non-destructive</b> assessment of subsurface conditions', 'Detailed and <b>continuous</b> information compared with drilling', 'Important tool for <b>health checks</b>, regular monitoring and pre- &amp; post-rehabilitation inspection'],
+                cam: { pos: [-12, 13, -24], look: [0, 4, 0] }
+            },
+
+            {
+                tag: 'CONCLUSIONS', title: 'My Key Findings & Recommendations',
+                bullets: ['[Key finding 1]', '[Key finding 2]', '[Recommendation / next step]'],
+                cam: { pos: [4, 5, 20], look: [0, 5, 0] }
+            },
+
+            {
+                tag: 'THANK YOU', title: 'Thank You!',
+                bullets: ['Questions &amp; discussion', '[Your name]', '[Email / phone]'],
+                cam: { pos: [-30, 9, 14], look: [0, 4, 0] }
+            }
+        ];
+
+        /* Method vs issue matrix (edit if needed) – 1 = method suitable */
+        const MATRIX = [
+            ['Electrical Resistivity', [0, 0, 1, 1, 0, 1, 0]],
+            ['Streaming Potential', [0, 0, 1, 1, 0, 1, 0]],
+            ['Georadar', [1, 1, 1, 1, 1, 1, 0]],
+            ['Radar Tomography', [1, 1, 1, 0, 1, 1, 0]],
+            ['Seismic Tomography', [1, 1, 1, 0, 1, 0, 1]],
+            ['Seismic Refraction', [0, 0, 1, 0, 0, 1, 1]],
+            ['ReMi', [0, 1, 0, 1, 0, 0, 1]]
+        ];
+        const COLS = ['Cracks', 'Degradation', 'Water leaks', 'Landslide', 'Sink holes', 'Water leaks', 'Strength'];
+
+        /* Titles / captions printed on the floating result panels */
+        const PANEL_TEXT = {
+            ert: ['ERT – Inverse model resistivity section', 'Low resistivity (blue) = saturated zone / leak path'],
+            ert2: ['ERT – Dam axis, cavity detection', 'High resistivity pockets (red) = possible cavities'],
+            sp: ['Streaming potential profile', 'Anomalies SP-1 to SP-3 = possible seepage paths'],
+            gpr: ['GPR radargram', 'Hyperbolic reflections = cavity / void'],
+            tomo: ['Seismic tomogram (velocity)', 'Low velocity = weathered concrete / fracture zone'],
+            refr: ['Seismic refraction – P-wave velocity model', 'Low velocity = loose / saturated, high = competent'],
+            remi: ['ReMi – shear-wave velocity (Vs) section', 'Vs increases with depth; stiff bedrock at the base']
+        };
+        /* ====================  END OF THE EDIT-HERE AREA  ====================== */
+
+
+        /* ---------- tiny helpers ---------- */
+        function mk(tag, attrs, parent) {
+            const e = document.createElement(tag);
+            for (const k in attrs) e.setAttribute(k, attrs[k]);
+            (parent || scene).appendChild(e);
+            return e;
+        }
+        function line(parent, a, b, color, op) {
+            return mk('a-entity', { line: `start:${a.join(' ')}; end:${b.join(' ')}; color:${color}; opacity:${op || 1}` }, parent);
+        }
+        function ripple(parent, pos, delay, maxS, color) {
+            mk('a-ring', {
+                position: pos.join(' '), rotation: '-90 0 0', 'radius-inner': .35, 'radius-outer': .45,
+                material: `color:${color};shader:flat;transparent:true;side:double`,
+                animation: `property:scale;from:1 1 1;to:${maxS} ${maxS} ${maxS};dur:2000;loop:true;delay:${delay};easing:easeOutQuad`,
+                animation__fade: `property:material.opacity;from:.9;to:0;dur:2000;loop:true;delay:${delay};easing:easeOutQuad`
+            }, parent);
+        }
+
+        /* Makes the floating test-zone label always face the camera */
+        AFRAME.registerComponent('billboard', {
+            init() { this.v = new THREE.Vector3(); },
+            tick() {
+                const cam = document.getElementById('cam');
+                if (!cam) return;
+                cam.object3D.getWorldPosition(this.v);
+                this.el.object3D.lookAt(this.v);
+            }
+        });
+
+        /* ---------- Masonry texture (brown stone courses) ---------- */
+        function stoneTexture() {
+            const c = document.createElement('canvas'); c.width = c.height = 512;
+            const g = c.getContext('2d');
+            g.fillStyle = '#3f2e1f'; g.fillRect(0, 0, 512, 512);                  // mortar
+            for (let r = 0; r < 8; r++) {
+                let x = -Math.random() * 60; const y = r * 64;
+                while (x < 512) {
+                    const w = 70 + Math.random() * 70, l = 30 + Math.random() * 14;
+                    g.fillStyle = `hsl(${22 + Math.random() * 10},${42 + Math.random() * 12}%,${l}%)`;   // brown stones
+                    g.fillRect(x + 2, y + 2, w - 4, 60);
+                    x += w;
+                }
+            }
+            for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .15})`; g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2); }
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.33, .33);
+            t.center.set(.5, .5); t.rotation = Math.PI / 2;                         // make courses horizontal
+            t.colorSpace = THREE.SRGBColorSpace;
+            return t;
+        }
+
+        /* ---------- Heat-map helpers for the floating panels ---------- */
+        const gauss = (u, v, cu, cv, su, sv) => Math.exp(-(((u - cu) / su) ** 2 + ((v - cv) / sv) ** 2));
+        const sig = (x, c, k) => 1 / (1 + Math.exp(-(x - c) * k));
+        function heat(g, x0, y0, w, h, f, poly) {
+            g.save(); g.beginPath();
+            poly.forEach(([u, v], i) => g[i ? 'lineTo' : 'moveTo'](x0 + u * w, y0 + v * h));
+            g.closePath(); g.clip();
+            const s = 6;
+            for (let px = 0; px < w; px += s) for (let py = 0; py < h; py += s) {
+                const val = Math.max(0, Math.min(1, f(px / w, py / h)));
+                g.fillStyle = `hsl(${250 - 250 * val},90%,45%)`; g.fillRect(x0 + px, y0 + py, s + 1, s + 1);
+            }
+            g.restore();
+        }
+        function note(g, t, x, y) { g.font = 'bold 18px Arial'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.strokeText(t, x, y); g.fillText(t, x, y); }
+        function legend(g, a, b) {
+            const gr = g.createLinearGradient(300, 0, 900, 0);
+            for (let i = 0; i <= 10; i++) gr.addColorStop(i / 10, `hsl(${250 - 25 * i},90%,45%)`);
+            g.fillStyle = gr; g.fillRect(300, 352, 600, 14);
+            g.fillStyle = '#cfe8f3'; g.font = '16px Arial';
+            g.textAlign = 'right'; g.fillText(a, 290, 365); g.textAlign = 'left'; g.fillText(b, 910, 365);
+        }
+        function makePanel(key, fn, lo, hi) {
+            const c = document.createElement('canvas'); c.width = 1200; c.height = 400;
+            const g = c.getContext('2d');
+            g.fillStyle = '#0b1a26'; g.fillRect(0, 0, 1200, 400);
+            g.fillStyle = '#ff8a2a'; g.font = 'bold 28px Arial'; g.textAlign = 'left'; g.fillText(PANEL_TEXT[key][0], 30, 40);
+            g.fillStyle = '#9ec3d4'; g.font = '16px Arial'; g.fillText(PANEL_TEXT[key][1], 30, 64);
+            fn(g, 60, 80, 1080, 260);
+            if (lo) legend(g, lo, hi);
+            const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+        }
+        const TRAP = [[0, 0], [1, 0], [.84, 1], [.16, 1]];
+        const ertDraw = (blobs, labels) => (g, x, y, w, h) => {
+            heat(g, x, y, w, h, (u, v) => .6 + .05 * Math.sin(u * 30 + v * 5) + blobs.reduce((s, b) => s + b[4] * gauss(u, v, b[0], b[1], b[2], b[3]), 0), TRAP);
+            labels.forEach(l => note(g, l[0], x + l[1] * w, y + l[2] * h));
+        };
+        const PANEL_DRAW = {
+            ert: () => makePanel('ert', ertDraw([[.42, .4, .1, .28, -.5], [.62, .55, .04, .5, -.45]], [['Saturated zone', .3, .35], ['Leak path', .64, .55]]), 'Low resistivity', 'High resistivity'),
+            ert2: () => makePanel('ert2', ertDraw([[.25, .45, .07, .2, .4], [.75, .45, .08, .22, .4], [.5, .35, .12, .2, -.4]], [['Cavity?', .18, .4], ['Cavity?', .7, .4]]), 'Low resistivity', 'High resistivity'),
+            sp: () => makePanel('sp', (g, x, y, w, h) => {
+                g.fillStyle = '#10283a'; g.fillRect(x, y, w, h);
+                g.strokeStyle = '#2f4f66'; g.lineWidth = 1;
+                for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(x, y + i * h / 4); g.lineTo(x + w, y + i * h / 4); g.stroke(); }
+                const p = u => 6 * Math.sin(u * 40) - 70 * sig(u, .45, 16) + 16 * Math.sin(u * 24) * gauss(u, 0, .7, 0, .2, 1);
+                const Y = val => y + h * (40 - val) / 140;
+                [[.43, .5, 'SP-1'], [.52, .6, 'SP-2'], [.64, .74, 'SP-3']].forEach(([a, b, t]) => {
+                    g.fillStyle = 'rgba(255,210,63,.2)'; g.fillRect(x + a * w, y, (b - a) * w, h); note(g, t, x + a * w + 4, y + h - 10);
+                });
+                g.beginPath(); for (let i = 0; i <= 300; i++) { const u = i / 300; g[i ? 'lineTo' : 'moveTo'](x + u * w, Y(p(u))); }
+                g.strokeStyle = '#5ee7ff'; g.lineWidth = 3; g.stroke();
+                note(g, 'Potential (mV)', x + 8, y + 22); note(g, 'Position along dam →', x + w - 230, y + 22);
+            }),
+            gpr: () => makePanel('gpr', (g, x, y, w, h) => {
+                g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+                g.fillStyle = '#d9d9d9'; g.fillRect(x, y, w, h);
+                let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+                for (let i = 0; i < 80; i++) { g.fillStyle = `rgba(0,0,0,${.15 + r() * .6})`; g.fillRect(x + r() * w * .3, y + r() * h, w * (.4 + r() * .6), 1 + r() * 4); }
+                [.3, .38, .46].forEach(t0 => {
+                    g.beginPath();
+                    for (let i = 0; i <= 200; i++) { const u = i / 200, yy = Math.sqrt(t0 * t0 + ((u - .5) * 1.3) ** 2); g[i ? 'lineTo' : 'moveTo'](x + u * w, y + yy * h * .9); }
+                    g.strokeStyle = '#000'; g.lineWidth = 6; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+                });
+                g.setLineDash([8, 6]); g.strokeStyle = '#ff2d2d'; g.lineWidth = 3; g.beginPath(); g.ellipse(x + w * .5, y + h * .4, 150, 90, 0, 0, 7); g.stroke();
+                g.restore(); note(g, 'Cavity', x + w * .5 - 30, y + h * .4 - 100);
+            }),
+            tomo: () => makePanel('tomo', (g, x, y, w, h) => {
+                heat(g, x, y, w, h, (u, v) => {
+                    const wd = u - (.52 - .42 * v), d = u - (.6 + .22 * v);
+                    return .62 + .1 * Math.sin(u * 14 + v * 9) - .4 * Math.exp(-((wd / .03) ** 2)) - .45 * Math.exp(-((d / .035) ** 2)) + .3 * gauss(u, v, .25, .85, .12, .2);
+                },
+                    [[.52, 0], [.9, 0], [.9, 1], [.1, 1]]);
+                note(g, 'Weathered concrete', x + .2 * w, y + .12 * h); note(g, 'Fracture zone', x + .72 * w, y + .55 * h);
+                note(g, '← Downstream wall', x + .12 * w, y + .95 * h); note(g, 'Upstream wall →', x + .7 * w, y + .08 * h);
+            }, '2.1 km/s', '4.4 km/s'),
+            refr: () => makePanel('refr', (g, x, y, w, h) => {
+                heat(g, x, y, w, h, (u, v) => .1 + .75 * sig(v, .7, 14) + .1 * gauss(u, v, .55, .7, .1, .2) - .1 * gauss(u, v, .8, .5, .1, .2),
+                    [[0, 0], [1, 0], [.98, .7], [.7, 1], [.3, 1], [.04, .55]]);
+                note(g, 'Loose / saturated', x + .35 * w, y + .3 * h); note(g, 'Competent material', x + .4 * w, y + .9 * h);
+            }, 'Low Vp', 'High Vp'),
+            remi: () => makePanel('remi', (g, x, y, w, h) => {
+                heat(g, x, y, w, h, (u, v) => .12 + .45 * Math.min(1, v / .8) + .08 * Math.sin(u * 9) - .2 * gauss(u, v, .65, .5, .15, .25) + .3 * gauss(u, v, .77, .85, .05, .15) + .5 * sig(v, .8, 60),
+                    [[0, 0], [1, 0], [1, 1], [0, 1]]);
+                note(g, 'Soft / weathered', x + .1 * w, y + .2 * h); note(g, 'Bedrock', x + .1 * w, y + .95 * h);
+            }, 'Low Vs', 'High Vs')
+        };
+
+        /* ======================================================================
+           BUILD THE 3D SCENE
+           ====================================================================== */
+        const G = {};            // overlay groups
+        const panelTex = {};
+        let damMat, panelEl, siteBox, siteLabel, siteText;
+
+        function build() {
+            /* ----- masonry dam: trapezoid profile extruded along the valley ----- */
+            const shape = new THREE.Shape();
+            shape.moveTo(-2, 0); shape.lineTo(5, 0); shape.lineTo(1, 8); shape.lineTo(-1, 8); shape.closePath();
+            const geo = new THREE.ExtrudeGeometry(shape, { depth: 24, bevelEnabled: false });
+            geo.translate(0, 0, -12);
+            damMat = new THREE.MeshStandardMaterial({ map: stoneTexture(), roughness: 1, color: 0xffffff });
+            $('dam').setObject3D('mesh', new THREE.Mesh(geo, damMat));
+            // dark outline so the dam is always clearly visible, even in x-ray mode
+            $('dam').setObject3D('edges', new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x2a1a0c })));
+
+            /* ----- trees on the ground either side ----- */
+            let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+            for (let i = 0; i < 18; i++) {
+                const side = i % 2 ? 1 : -1;
+                mk('a-cone', { position: `${-24 + r() * 48} 1.6 ${side * (15 + r() * 9)}`, 'radius-bottom': 1, 'radius-top': 0, height: 3.2, color: '#2f5a2a' });
+            }
+
+            /* ----- overlay groups ----- */
+            ['ert', 'leak', 'cavity', 'sp', 'gpr', 'tomo', 'refr', 'remi'].forEach(k => G[k] = mk('a-entity', { visible: false }));
+
+            // ERT – electrode line on the crest
+            for (let i = 0; i < 20; i++) mk('a-cylinder', { position: `0 8.4 ${-9.5 + i}`, radius: .1, height: .4, color: '#ffd23f' }, G.ert);
+            mk('a-box', { position: '0.35 8.25 0', width: .06, height: .04, depth: 19.2, color: '#ff3b30' }, G.ert);
+            mk('a-box', { position: '0 8.5 -10.9', width: .9, height: .55, depth: .7, color: '#ff8c1a' }, G.ert);
+
+            // Leak (wet / saturated zone)
+            mk('a-sphere', {
+                position: '-0.2 2.4 -4', radius: 1, scale: '1.8 .9 1.4',
+                material: 'color:#2b6dff;opacity:.55;transparent:true;emissive:#2b6dff;emissiveIntensity:.4'
+            }, G.leak);
+
+            // Cavity
+            mk('a-sphere', {
+                position: '0.4 4.6 3.5', radius: .9,
+                material: 'color:#ff2d2d;opacity:.4;transparent:true;emissive:#ff2d2d;emissiveIntensity:.6',
+                animation: 'property:scale;from:1 1 1;to:1.15 1.15 1.15;dir:alternate;loop:true;dur:900'
+            }, G.cavity);
+            mk('a-sphere', { position: '0.4 4.6 3.5', radius: 1.05, material: 'wireframe:true;color:#ffffff' }, G.cavity);
+
+            // SP – probes along the downstream toe + seepage path
+            for (let z = -10; z <= 10; z += 2) mk('a-cylinder', { position: `5.35 .25 ${z}`, radius: .09, height: .5, color: '#ff8c1a' }, G.sp);
+            mk('a-box', { position: '5.35 .08 0', width: .05, height: .03, depth: 20, color: '#222' }, G.sp);
+            [[-1.8, 3, 4], [-.6, 2.8, 4.1], [.6, 2.4, 4.2], [1.8, 2, 4.3], [3, 1.5, 4.4], [4, 1.1, 4.45], [4.7, .7, 4.5]].forEach((p, i) =>
+                mk('a-sphere', {
+                    position: p.join(' '), radius: .22,
+                    material: 'color:#5ee7ff;emissive:#5ee7ff;emissiveIntensity:.8',
+                    animation: `property:scale;from:.6 .6 .6;to:1.3 1.3 1.3;dir:alternate;loop:true;dur:600;delay:${i * 120}`
+                }, G.sp));
+            mk('a-circle', { position: '5.6 .06 4.5', rotation: '-90 0 0', radius: .9, material: 'color:#5ee7ff;opacity:.7;transparent:true' }, G.sp);
+
+            // GPR – cart travelling along the crest + layer interface
+            const cart = mk('a-entity', {
+                position: '0 8.45 -9',
+                animation: 'property:position;from:0 8.45 -9;to:0 8.45 9;dur:9000;dir:alternate;loop:true;easing:linear'
+            }, G.gpr);
+            mk('a-box', { width: 1.1, height: .3, depth: .8, color: '#2b2b2b' }, cart);
+            mk('a-box', { position: '0 .25 0', width: .6, height: .2, depth: .5, color: '#ffd23f' }, cart);
+            mk('a-cone', {
+                position: '0 -2.35 0', 'radius-top': .05, 'radius-bottom': 1.6, height: 4.4,
+                material: 'color:#40e0ff;opacity:.25;transparent:true;depthWrite:false'
+            }, cart);
+            mk('a-box', { position: '1 3 0', width: 4.8, height: .05, depth: 22, material: 'color:#ffd23f;opacity:.45;transparent:true' }, G.gpr);
+
+            // Seismic tomography – receivers in a borehole, sources on the downstream face
+            const recv = [], src = [];
+            mk('a-cylinder', { position: '-0.3 4 0', radius: .07, height: 8, color: '#111' }, G.tomo);
+            for (let i = 0; i < 6; i++) {
+                const y = 1.4 + i * 1.1; recv.push([-.3, y, 0]);
+                mk('a-box', { position: `-0.3 ${y} 0`, width: .28, height: .28, depth: .28, color: '#2f6bff' }, G.tomo);
+            }
+            for (let i = 0; i < 8; i++) {
+                const y = .8 + i * .92, p = [5 - y / 2 + .08, y, 0]; src.push(p);
+                mk('a-sphere', { position: p.join(' '), radius: .17, color: '#ff2d2d' }, G.tomo);
+            }
+            src.forEach(a => recv.forEach(b => line(G.tomo, a, b, '#39ff6a', .35)));
+            mk('a-box', {
+                position: '1.7 3.6 0', rotation: '0 0 -60', width: 6, height: .1, depth: 3.5,
+                material: 'color:#ff9f1c;opacity:.55;transparent:true'
+            }, G.tomo);
+
+            // Seismic refraction – geophones, hammer, rays, firm layer
+            for (let i = 0; i < 12; i++) mk('a-cone', { position: `0.5 8.4 ${-7 + 1.5 * i}`, 'radius-bottom': .12, 'radius-top': 0, height: .4, color: '#1e90ff' }, G.refr);
+            mk('a-sphere', { position: '0 8.45 -10.5', radius: .28, color: '#ff2d2d' }, G.refr);
+            ripple(G.refr, [0, 8.3, -10.5], 0, 5, '#ff7a1a'); ripple(G.refr, [0, 8.3, -10.5], 1000, 5, '#ff7a1a');
+            mk('a-box', { position: '1 2.5 0', width: 4.8, height: .08, depth: 22, material: 'color:#ff5a36;opacity:.45;transparent:true' }, G.refr);
+            line(G.refr, [0, 8.3, -10.5], [0, 2.5, -8.5], '#ffd23f');
+            [-1, 4, 9].forEach(gz => { line(G.refr, [0, 2.5, -8.5], [0, 2.5, gz - 2], '#ffd23f'); line(G.refr, [0, 2.5, gz - 2], [0, 8.3, gz], '#ffd23f'); });
+
+            // ReMi – geophone array on the ground + passing truck (ambient noise)
+            for (let i = 0; i < 14; i++) mk('a-cylinder', { position: `10 .2 ${-10.4 + i * 1.6}`, radius: .13, height: .4, color: '#7CFC00' }, G.remi);
+            mk('a-box', { position: '10 .06 0', width: .05, height: .03, depth: 21, color: '#222' }, G.remi);
+            const truck = mk('a-entity', {
+                position: '18 .6 -20',
+                animation: 'property:position;from:18 .6 -20;to:18 .6 20;dur:12000;loop:true;easing:linear'
+            }, G.remi);
+            mk('a-box', { width: 1.4, height: 1, depth: 3, color: '#d33' }, truck);
+            mk('a-box', { position: '0 .2 1.9', width: 1.4, height: .8, depth: 1, color: '#eeeeee' }, truck);
+            ripple(truck, [0, -.5, 0], 0, 9, '#ffd23f'); ripple(truck, [0, -.5, 0], 1000, 9, '#ffd23f');
+            ripple(G.remi, [14, .1, -15], 300, 10, '#ffd23f'); ripple(G.remi, [14, .1, 15], 1300, 10, '#ffd23f');
+
+            /* ----- TEST ZONE highlight + floating label ----- */
+            siteBox = mk('a-box', {
+                width: 1, height: 1, depth: 1, visible: false,
+                material: 'color:#ffb020;opacity:.25;transparent:true;depthWrite:false',
+                animation: 'property:material.opacity;from:.12;to:.38;dir:alternate;loop:true;dur:900;easing:easeInOutSine'
+            });
+            siteBox.setObject3D('wire', new THREE.LineSegments(
+                new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+                new THREE.LineBasicMaterial({ color: 0xffd23f })));
+            siteLabel = mk('a-entity', { visible: false, billboard: '' });
+            mk('a-plane', { width: 10.4, height: 1.2, material: 'color:#000000;opacity:.65;transparent:true;side:double;shader:flat' }, siteLabel);
+            siteText = mk('a-entity', {
+                position: '0 0 0.03',
+                text: 'value:;align:center;color:#ffd23f;width:10;wrapCount:36;side:double'
+            }, siteLabel);
+
+            /* ----- floating result panel textures ----- */
+            panelEl = $('panel');
+            const mesh = panelEl.getObject3D('mesh');
+            mesh.material = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false });
+            Object.keys(PANEL_DRAW).forEach(k => panelTex[k] = PANEL_DRAW[k]());
+
+            /* ----- start ----- */
+            $('rig').object3D.rotation.order = 'YXZ';
+            go(0, true);
+        }
+
+        function setXray(on) {
+            damMat.transparent = on; damMat.opacity = on ? .5 : 1; damMat.depthWrite = !on; damMat.needsUpdate = true;
+        }
+
+        /* ======================================================================
+           TEST LOCATION (3D zone + location card with plan & section)
+           ====================================================================== */
+        function locSVG(site) {
+            const [x0, x1, y0, y1, z0, z1] = site.box;
+            const X = x => 10 + (x + 14) * 7.333, Z = z => 8 + (z + 12) * 3.5, Y = y => 92 - y * 8.5;
+            const hi = (x, y, w, h) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(w, 5).toFixed(1)}" height="${Math.max(h, 5).toFixed(1)}" fill="rgba(255,176,32,.4)" stroke="#ffb020" stroke-width="1.6"/>`;
+            const t = (x, y, s, c, sz) => `<text x="${x}" y="${y}" font-size="${sz || 9}" fill="${c || '#fff'}" font-family="Arial">${s}</text>`;
+
+            const plan = `<svg viewBox="0 0 240 100" width="100%">
+    <rect width="240" height="100" fill="#6f7d4f"/>
+    <rect x="${X(-14)}" y="8" width="${X(-2) - X(-14)}" height="84" fill="#2a8fc7"/>
+    <rect x="${X(5)}" y="${Z(-4)}" width="${230 - X(5)}" height="${Z(4) - Z(-4)}" fill="#2a8fc7"/>
+    <rect x="${X(-2)}" y="8" width="${X(5) - X(-2)}" height="84" fill="#7a4a24"/>
+    <rect x="${X(-1)}" y="8" width="${X(1) - X(-1)}" height="84" fill="#b07a45"/>
+    ${hi(X(x0), Z(z0), X(x1) - X(x0), Z(z1) - Z(z0))}
+    ${t(14, 52, 'Reservoir')}${t(X(-2) + 13, 52, 'DAM')}${t(X(5) + 6, 26, 'Downstream')}
+    ${t(X(5) + 6, 6.5, '0 m', '#fff', 8)}${t(X(5) + 6, 99, '24 m', '#fff', 8)}
+  </svg>`;
+
+            const sec = `<svg viewBox="0 0 240 100" width="100%">
+    <rect width="240" height="100" fill="#0d2030"/>
+    <polygon points="${X(-14)},${Y(0)} ${X(-2)},${Y(0)} ${X(-1.125)},${Y(7)} ${X(-14)},${Y(7)}" fill="#2a8fc7" opacity=".85"/>
+    <polygon points="${X(-2)},${Y(0)} ${X(5)},${Y(0)} ${X(1)},${Y(8)} ${X(-1)},${Y(8)}" fill="#7a4a24" stroke="#d9a066"/>
+    <rect x="0" y="${Y(0)}" width="240" height="8" fill="#6f7d4f"/>
+    ${hi(X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1))}
+    ${t(14, 62, 'Reservoir')}${t(X(5) + 12, 62, 'Downstream')}${t(X(-2) + 6, Y(4) + 3, 'DAM')}
+  </svg>`;
+            return [plan, sec];
+        }
+
+        function showSite(site) {
+            const [x0, x1, y0, y1, z0, z1] = site.box;
+            const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+            siteBox.setAttribute('position', `${cx} ${cy} ${cz}`);
+            siteBox.setAttribute('scale', `${x1 - x0} ${y1 - y0} ${z1 - z0}`);
+            siteBox.setAttribute('visible', true);
+            siteLabel.setAttribute('position', `${cx} ${y1 + .8} ${cz}`);
+            siteText.setAttribute('text', 'value', 'TEST ZONE: ' + site.name);
+            siteLabel.setAttribute('visible', true);
+
+            const [plan, sec] = locSVG(site);
+            $('locName').textContent = site.name;
+            $('locPart').textContent = site.part;
+            $('locPlan').innerHTML = plan;
+            $('locSec').innerHTML = sec;
+            $('loc').style.display = 'block';
+        }
+        function hideSite() {
+            siteBox.setAttribute('visible', false);
+            siteLabel.setAttribute('visible', false);
+            $('loc').style.display = 'none';
+        }
+
+        /* ======================================================================
+           CAMERA FLIGHT
+           ====================================================================== */
+        let tween = null;
+        function resetLookOffset() {
+            const lc = $('cam').components['look-controls'];
+            if (lc) { lc.pitchObject.rotation.x = 0; lc.yawObject.rotation.y = 0; }
+        }
+        function flyTo(pos, look, ms) {
+            const rig = $('rig').object3D;
+            const d = new THREE.Vector3(look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]);
+            const ty = Math.atan2(-d.x, -d.z), tp = Math.atan2(d.y, Math.hypot(d.x, d.z));
+            cancelAnimationFrame(tween); resetLookOffset();
+            if (!ms) { rig.position.set(...pos); rig.rotation.set(tp, ty, 0, 'YXZ'); return; }
+            const sp = rig.position.clone(), sy = rig.rotation.y, sp2 = rig.rotation.x;
+            let dy = ty - sy; dy = Math.atan2(Math.sin(dy), Math.cos(dy));       // shortest turn
+            const t0 = performance.now();
+            (function step(now) {
+                const k = Math.min((now - t0) / ms, 1), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+                rig.position.set(sp.x + (pos[0] - sp.x) * e, sp.y + (pos[1] - sp.y) * e, sp.z + (pos[2] - sp.z) * e);
+                rig.rotation.set(sp2 + (tp - sp2) * e, sy + dy * e, 0, 'YXZ');
+                if (k < 1) tween = requestAnimationFrame(step);
+            })(t0);
+        }
+
+        /* ======================================================================
+           SLIDE LOGIC
+           ====================================================================== */
+        let cur = 0, auto = null;
+
+        function tableHTML() {
+            let h = '<table class="mx"><tr><th rowspan="2">Method</th><th colspan="2">Concrete</th><th colspan="3">Earth</th><th colspan="2" class="ms">Masonry</th></tr><tr>';
+            h += COLS.map((c, i) => `<th class="v ${i > 4 ? 'ms' : ''}">${c}</th>`).join('') + '</tr>';
+            MATRIX.forEach(([n, row]) => { h += `<tr><td>${n}</td>` + row.map((x, i) => `<td class="${i > 4 ? 'ms' : ''}">${x ? '●' : ''}</td>`).join('') + '</tr>'; });
+            return h + '</table>';
+        }
+
+        function go(i, instant) {
+            cur = Math.max(0, Math.min(SLIDES.length - 1, i));
+            const s = SLIDES[cur];
+
+            // text
+            $('tag').textContent = s.tag;
+            $('title').textContent = s.title;
+            $('body').innerHTML = (s.table ? tableHTML() : '') + (s.bullets ? '<ul>' + s.bullets.map(b => `<li>${b}</li>`).join('') + '</ul>' : '');
+            $('info').classList.toggle('wide', !!s.table);
+            $('info').classList.remove('fade'); void $('info').offsetWidth; $('info').classList.add('fade');
+            $('counter').textContent = `${cur + 1} / ${SLIDES.length}`;
+            document.querySelectorAll('.dot').forEach((d, n) => d.classList.toggle('on', n === cur));
+
+            // 3D items
+            const on = s.overlays || [];
+            Object.keys(G).forEach(k => G[k].setAttribute('visible', on.includes(k)));
+            setXray(!!s.xray);
+
+            // test location (zone on the dam + plan/section card)
+            if (s.site) showSite(s.site); else hideSite();
+
+            // floating panel
+            if (s.panel) {
+                const p = s.panel, size = p.size || [18, 6], pos = p.pos || [2, 13, 0], rot = p.rotY === undefined ? 90 : p.rotY;
+                const m = panelEl.getObject3D('mesh').material; m.map = panelTex[p.key]; m.needsUpdate = true;
+                panelEl.setAttribute('width', size[0]); panelEl.setAttribute('height', size[1]);
+                panelEl.setAttribute('position', pos.join(' ')); panelEl.setAttribute('rotation', `0 ${rot} 0`);
+                panelEl.setAttribute('visible', true);
+            } else panelEl.setAttribute('visible', false);
+
+            // camera
+            flyTo(s.cam.pos, s.cam.look, instant ? 0 : 2600);
+        }
+
+        /* ---------- UI wiring ---------- */
+        $('hTitle').textContent = PRESENTATION_TITLE;
+        $('hSub').textContent = PRESENTATION_SUBTITLE;
+        SLIDES.forEach((_, n) => { const d = document.createElement('div'); d.className = 'dot'; d.onclick = () => go(n); $('dots').appendChild(d); });
+        $('prev').onclick = () => go(cur - 1);
+        $('next').onclick = () => go(cur + 1);
+        $('resetBtn').onclick = () => go(cur);
+        $('autoBtn').onclick = () => {
+            if (auto) { clearInterval(auto); auto = null; $('autoBtn').textContent = '▶ Auto'; }
+            else {
+                $('autoBtn').textContent = '❚❚ Stop';
+                auto = setInterval(() => { if (cur >= SLIDES.length - 1) { $('autoBtn').click(); } else go(cur + 1); }, 14000);
+            }
+        };
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+            if (e.key === 'ArrowLeft') go(cur - 1);
+            if (e.key === 'c' || e.key === 'C') showCameraCode();
+        });
+        // mouse-wheel zoom (changes field of view)
+        window.addEventListener('wheel', e => {
+            const c = $('cam'), f = c.getAttribute('camera').fov;
+            c.setAttribute('camera', 'fov', Math.max(35, Math.min(90, f + e.deltaY * .03)));
+        }, { passive: true });
+
+        /* Press C: prints the current camera as ready-to-paste text (for editing slides) */
+        function showCameraCode() {
+            const cam = $('cam').getObject3D('camera'), p = new THREE.Vector3(), d = new THREE.Vector3();
+            cam.getWorldPosition(p); cam.getWorldDirection(d);
+            const f = n => Math.round(n * 10) / 10;
+            const txt = `cam:{ pos:[${f(p.x)},${f(p.y)},${f(p.z)}], look:[${f(p.x + d.x * 10)},${f(p.y + d.y * 10)},${f(p.z + d.z * 10)}] }`;
+            const t = $('toast'); t.textContent = txt + '   (copied)'; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 6000);
+            if (navigator.clipboard) navigator.clipboard.writeText(txt);
+            console.log(txt);
+        }
+
+        if (scene.hasLoaded) build(); else scene.addEventListener('loaded', build);
+    </script>
+</body>
+
+</html>
